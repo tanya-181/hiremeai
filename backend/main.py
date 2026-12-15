@@ -72,7 +72,6 @@ Rules:
 3. If a list has no information, return an empty list.
 4. Include internships inside experiences.
 5. Extract skills mentioned across the entire resume.
-6. Use plain text only. Never use markdown symbols such as ** or #. For lists, put each item on a new line starting with a dash.
 """
     response = client.chat.completions.create(
         model=MODEL,
@@ -117,6 +116,7 @@ Rules:
 3. Be professional, warm and concise (under 120 words unless asked for detail).
 4. Refer to the candidate by first name. Use short paragraphs or simple dashes for lists.
 5. Politely decline questions unrelated to the candidate's professional profile.
+6. Use plain text only. Never use markdown symbols such as ** or #. For lists, put each item on a new line starting with a dash.
 """
     messages = [{"role": "system", "content": system_prompt}]
     messages += [m.model_dump() for m in history[-8:] if m.role in ("user", "assistant")]
