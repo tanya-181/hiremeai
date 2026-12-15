@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI resume assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f2fa;--panel:#fff;--ink:#16173a;--muted:#62648a;--line:#dcdef0;--accent:#e0245e;--on:#fff;--soft:#eceefc;--glow:rgba(224,36,94,.18)}
+:root[data-theme=dark]{--bg:#0d0e26;--panel:#15173a;--ink:#eef0ff;--muted:#9a9dcc;--line:#2a2d5e;--accent:#ff5c8a;--on:#1a0711;--soft:#1e2150;--glow:rgba(255,92,138,.22)}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.6 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--bg);transition:background .3s,color .3s}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.05}
+.top{max-width:1160px;margin:0 auto;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.status{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
+.status i{width:9px;height:9px;border-radius:50%;background:#2fd37a;box-shadow:0 0 0 0 rgba(47,211,122,.6);animation:p 2s infinite}
+#suggest[hidden]{display:none}
+@keyframes p{70%{box-shadow:0 0 0 9px rgba(47,211,122,0)}100%{box-shadow:0 0 0 0 rgba(47,211,122,0)}}
+#theme{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.hero{max-width:1160px;margin:0 auto;padding:24px 20px 36px}
+.hero h1{font-size:clamp(2.8rem,9vw,6.5rem);font-weight:800;letter-spacing:-.03em}
+.hero h1 span{display:inline-block;opacity:0;transform:translateY(.5em);animation:in .6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.hero p{font-size:1.2rem;color:var(--muted);margin-top:14px;max-width:34em}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.links a{color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 16px;font-weight:500}
+.links a.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.links a:hover{border-color:var(--accent)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px 48px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+.profile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px}
+.profile h2{font-size:1.15rem;margin:0 0 12px}.profile section+section{margin-top:26px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0}
+.chips li{background:var(--soft);border-radius:6px;padding:3px 10px;font-size:.85rem}
+.timeline{list-style:none;padding:0;border-left:2px solid var(--line);margin-left:5px}
+.timeline li{padding:0 0 16px 18px;position:relative}
+.timeline li::before{content:"";position:absolute;left:-7px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.timeline b{display:block}.timeline small{color:var(--muted)}
+.plain{padding-left:18px}.plain li{margin-bottom:6px}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;height:min(720px,calc(100vh - 40px));position:sticky;top:20px;overflow:hidden;box-shadow:0 20px 60px -20px var(--glow)}
+.chat header{padding:18px 24px;border-bottom:1px solid var(--line)}
+.chat header h2{font-size:1.4rem}.chat header p{color:var(--muted);font-size:.9rem}
+#log{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot{background:var(--soft);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--accent);color:var(--on);align-self:flex-end;border-bottom-right-radius:4px}
+.msg.err{outline:1px solid var(--accent)}
+.dots span{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3}30%{opacity:1}}
+#suggest{display:flex;flex-wrap:wrap;gap:8px;padding:0 24px 12px}
+#suggest button{font:inherit;font-size:.88rem;background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--ink)}
+#suggest button:hover{border-color:var(--accent);color:var(--accent)}
+form{display:flex;gap:10px;padding:16px 24px;border-top:1px solid var(--line)}
+input{flex:1;font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:10px;min-width:0;background:var(--bg);color:var(--ink)}
+form button{font:inherit;font-weight:500;background:var(--accent);color:var(--on);border:0;border-radius:10px;padding:0 22px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.chat{position:static;height:80vh;order:-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.hero h1 span{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="status"><i></i> Open to opportunities</div>
+  <button id="theme" type="button" aria-label="Switch colour theme">Light / dark</button>
+</div>
+<section class="hero">
+  <h1 id="name" aria-live="polite">&nbsp;</h1>
+  <p id="tagline">Loading profile…</p>
+  <div class="links" id="links"></div>
+</section>
+<div class="wrap">
+  <aside class="profile" id="profile"></aside>
+  <main class="chat">
+    <header>
+      <h2 id="title">Ask my AI assistant</h2>
+      <p>It answers only from my resume, so you get facts, not guesses.</p>
+    </header>
+    <div id="log" role="log" aria-live="polite">
+      <div class="msg bot">Hi! I can answer questions about my background, skills, projects and education. Pick a question below or type your own.</div>
+    </div>
+    <div id="suggest"></div>
+    <form id="form">
+      <input id="q" placeholder="Ask a question…" maxlength="500" autocomplete="off" aria-label="Your question">
+      <button id="send" type="submit">Send</button>
+    </form>
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const history = [];
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const list = (items, cls) => { const u = el("ul", "", cls); items.forEach(i => u.append(el("li", i))); return u; };
+const section = (title, node) => { const s = el("section"); s.append(el("h2", title), node); return s; };
+
+// theme
+const root = document.documentElement;
+let theme; try { theme = localStorage.getItem("theme"); } catch {}
+root.dataset.theme = theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+$("theme").onclick = () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("theme", root.dataset.theme); } catch {} };
+
+async function loadProfile() {
+  try {
+    const r = await (await fetch("/api/profile")).json();
+    if (!r.name) throw new Error();
+    document.title = r.name + " | AI resume assistant";
+    $("title").textContent = "Ask " + r.name.split(" ")[0] + "’s AI assistant";
+    const h = $("name"); h.textContent = "";
+    r.name.split(" ").forEach((w, i) => { const s = el("span", w + "\u00a0"); s.style.animationDelay = i * 0.12 + "s"; h.append(s); });
+    const bits = [r.experiences[0]?.role, r.total_experience_years > 0 ? (r.total_experience_years < 1 ? Math.round(r.total_experience_years * 12) +  " months of experience" : r.total_experience_years + " years of experience") : ""].filter(Boolean);
+    $("tagline").textContent = "AI / GenAI developer. " + bits.join(". ") || "Ask me anything about my work.";
+    const add = (t, href, c) => { const a = el("a", t, c); a.href = href; if (href.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; } $("links").append(a); };
+    add("Download resume", "/resume.pdf", "primary");
+    Object.entries(r.links || {}).forEach(([k, v]) => add(k, v));
+    if (r.email) add("Email", "mailto:" + r.email);
+    if (r.phone) add("Call", "tel:" + r.phone.replace(/\s/g, ""));
+    const p = $("profile");
+    if (r.skills.length) p.append(section("Skills", list(r.skills.slice(0, 20), "chips")));
+    if (r.experiences.length) {
+      const t = el("ol", "", "timeline");
+      r.experiences.forEach(x => { const li = el("li"); li.append(el("b", [x.role, x.company].filter(Boolean).join(", ")), el("small", x.duration || "")); t.append(li); });
+      p.append(section("Experience", t));
+    }
+    if (r.projects.length) p.append(section("Projects", list(r.projects.slice(0, 4).map(x => x.length > 110 ? x.slice(0, 110) + "…" : x), "plain")));
+    if (r.education.length) p.append(section("Education", list(r.education, "plain")));
+    if (r.certifications.length) p.append(section("Certifications", list(r.certifications, "plain")));
+  } catch { $("tagline").textContent = "Profile could not be loaded, but the chat may still work."; $("name").textContent = "Resume assistant"; }
+}
+
+["Walk me through your experience", "What are your strongest skills?", "What projects have you built?", "What is your education?"]
+  .forEach(s => { const b = el("button", s); b.type = "button"; b.onclick = () => ask(s); $("suggest").append(b); });
+
+const scroll = () => $("log").scrollTop = $("log").scrollHeight;
+function push(text, cls) { const m = el("div", text, "msg " + cls); $("log").append(m); scroll(); return m; }
+
+async function ask(question) {
+  question = question.trim(); if (!question) return;
+  $("suggest").hidden = true; $("q").value = ""; $("send").disabled = true;
+  push(question, "me");
+  const bot = push("", "bot"); bot.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+  try {
+    const res = await fetch("/api/chat/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, history }) });
+    if (res.status === 429) throw new Error("Too many questions. Please try again in a few minutes.");
+    if (!res.ok || !res.body) throw new Error();
+    const reader = res.body.getReader(), dec = new TextDecoder(); let answer = "";
+    while (true) {
+      const { done, value } = await reader.read(); if (done) break;
+      answer += dec.decode(value, { stream: true }); bot.textContent = answer; scroll();
+    }
+    history.push({ role: "user", content: question }, { role: "assistant", content: answer });
+  } catch (e) { bot.textContent = e.message || "Something went wrong. Please try again in a moment."; bot.classList.add("err"); }
+  $("send").disabled = false; $("q").focus(); scroll();
+}
+$("form").onsubmit = e => { e.preventDefault(); ask($("q").value); };
+loadProfile();
+</script>
+</body>
+</html>
