@@ -82,4 +82,4 @@ To use your own resume, replace the PDF in `backend/` and set `RESUME_FILE` to i
 ## Author
 
 Tanya Kumari: [GitHub](https://github.com/tanya-181)
-[LinkedIn]([your-link](https://www.linkedin.com/in/tanya-kumari-28977321b))
+[LinkedIn]([https://github.com/tanya-181](https://www.linkedin.com/in/tanya-kumari-28977321b))
